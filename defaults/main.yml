@@ -1,23 +1,67 @@
 ---
-couchdb_ver: '3.1.2'
+couchdb_ver: '3.5.3'
 couchdb_mirror: https://archive.apache.org/dist/couchdb/source
 
 couchdb_install_parent_dir: /usr/local
 couchdb_parent_srcs_dir: /usr/local/src
 
-couchdb_cleanup: False
+# options passed to ./configure. The default builds with the bundled QuickJS
+# engine (CouchDB 3.4+), so no SpiderMonkey packages are needed.
+couchdb_configure_opts: --disable-spidermonkey --js-engine=quickjs
+
+# remove the source/build tree once CouchDB is installed
+couchdb_cleanup: false
+
 couchdb_checksums:
-  # https://www.apache.org/dist/couchdb/source/2.1.1/apache-couchdb-2.1.1.tar.gz.sha256
+  # https://archive.apache.org/dist/couchdb/source/2.1.1/apache-couchdb-2.1.1.tar.gz.sha256
   '2.1.1': sha256:d5f255abc871ac44f30517e68c7b30d1503ec0f6453267d641e00452c04e7bcc
-  # https://www.apache.org/dist/couchdb/source/2.2.0/apache-couchdb-2.2.0.tar.gz.sha256
+  # https://archive.apache.org/dist/couchdb/source/2.1.2/apache-couchdb-2.1.2.tar.gz.sha256
+  '2.1.2': sha256:a3cc9ad56fa8842791ebc57e5789c7ac77e4fa5486d67f871e4d7a966b862fb0
+  # https://archive.apache.org/dist/couchdb/source/2.2.0/apache-couchdb-2.2.0.tar.gz.sha256
   '2.2.0': sha256:0e3ceb8aab73af8e54a2e2c949f362495b1c938455a15e9a4e294901c6c67985
-  # https://www.apache.org/dist/couchdb/source/2.3.1/apache-couchdb-2.3.1.tar.gz.sha256
+  # https://archive.apache.org/dist/couchdb/source/2.3.0/apache-couchdb-2.3.0.tar.gz.sha256
+  '2.3.0': sha256:0b3868d042b158d9fd2f504804abd93cd22681c033952f832ce846672c31f352
+  # https://archive.apache.org/dist/couchdb/source/2.3.1/apache-couchdb-2.3.1.tar.gz.sha256
   '2.3.1': sha256:43eb8cec41eb52871bf22d35f3e2c2ce5b806ebdbce3594cf6b0438f2534227d
-  # https://www.apache.org/dist/couchdb/source/3.0.0/apache-couchdb-3.0.0.tar.gz.sha256
+  # https://archive.apache.org/dist/couchdb/source/3.0.0/apache-couchdb-3.0.0.tar.gz.sha256
   '3.0.0': sha256:d109bb1a70fe746c04a9bf79a2bb1096cb949c750c29dbd196e9c2efd4167fd9
-  # https://www.apache.org/dist/couchdb/source/3.0.1/apache-couchdb-3.0.1.tar.gz.sha256
+  # https://archive.apache.org/dist/couchdb/source/3.0.1/apache-couchdb-3.0.1.tar.gz.sha256
   '3.0.1': sha256:08d61d5c779957d074d5097f28a2dfc9eb518af3c479d5318135ff31212cc522
-  # https://www.apache.org/dist/couchdb/source/3.1.1/apache-couchdb-3.1.1.tar.gz.sha256
+  # https://archive.apache.org/dist/couchdb/source/3.1.0/apache-couchdb-3.1.0.tar.gz.sha256
+  '3.1.0': sha256:4867c796a1ff6f0794b7bd3863089ea6397bd5c47544f9b97db8cdacff90f8ed
+  # https://archive.apache.org/dist/couchdb/source/3.1.1/apache-couchdb-3.1.1.tar.gz.sha256
   '3.1.1': sha256:8ffe766bba2ba39a7b49689a0732afacf69caffdf8e2d95447e82fb173c78ca3
-  # https://www.apache.org/dist/couchdb/source/3.1.2/apache-couchdb-3.1.2.tar.gz.sha256
-  '3.1.2': sha56:e799c489a9c8fa50c3c40b5267f526d80c93cb57fecafb77ee37f79606f4fb27
+  # https://archive.apache.org/dist/couchdb/source/3.1.2/apache-couchdb-3.1.2.tar.gz.sha256
+  '3.1.2': sha256:e799c489a9c8fa50c3c40b5267f526d80c93cb57fecafb77ee37f79606f4fb27
+  # https://archive.apache.org/dist/couchdb/source/3.2.0/apache-couchdb-3.2.0.tar.gz.sha256
+  '3.2.0': sha256:8bea574faa6bb0926c670542d8318c322268cf7e6614dab318dea734ccf1b00c
+  # https://archive.apache.org/dist/couchdb/source/3.2.1/apache-couchdb-3.2.1.tar.gz.sha256
+  '3.2.1': sha256:11de2d1c3a5b317017a7459ec3f76230d5c43aba427a1e71ca3437845874acf8
+  # https://archive.apache.org/dist/couchdb/source/3.2.2/apache-couchdb-3.2.2.tar.gz.sha256
+  '3.2.2': sha256:69c9fd6f80133557f68a02e92dda72a4fd646d646f429f45bb8329a30f82f20e
+  # https://archive.apache.org/dist/couchdb/source/3.2.3/apache-couchdb-3.2.3.tar.gz.sha256
+  '3.2.3': sha256:c830ea9014177eed9989b160ea92dde79f724519b8e677c4d2e8fca22836e85c
+  # https://archive.apache.org/dist/couchdb/source/3.3.0/apache-couchdb-3.3.0.tar.gz.sha256
+  '3.3.0': sha256:e8c6bf3f99a8f0d2af5806652f57d53796367e2d4b24dedc86e268cf86f787a0
+  # https://archive.apache.org/dist/couchdb/source/3.3.1/apache-couchdb-3.3.1.tar.gz.sha256
+  '3.3.1': sha256:9b89d7b54f7ef52b42bd51a6a0a2d3b1b06cce395df2c99d8f1f47f9355e2bee
+  # https://archive.apache.org/dist/couchdb/source/3.3.2/apache-couchdb-3.3.2.tar.gz.sha256
+  '3.3.2': sha256:3d6823d42d10cf0d4f86c9c4fe59c9932c89d68578fcb6c4b4278dc769308daa
+  # https://archive.apache.org/dist/couchdb/source/3.3.3/apache-couchdb-3.3.3.tar.gz.sha256
+  '3.3.3': sha256:7a2007b5f673d4be22a25c9a111d9066919d872ddb9135a7dcec0122299bd39e
+  # https://archive.apache.org/dist/couchdb/source/3.4.0/apache-couchdb-3.4.0.tar.gz.sha256
+  '3.4.0': sha256:a16c300bf3db481cdb7040d5c233a109d471a0328a5caee296b08cc258a6200c
+  # https://archive.apache.org/dist/couchdb/source/3.4.1/apache-couchdb-3.4.1.tar.gz.sha256
+  '3.4.1': sha256:aaacea1bd66cf641fd8198dce662a337b359b69d8fd4737e3b0e306b549c3fe5
+  # https://archive.apache.org/dist/couchdb/source/3.4.2/apache-couchdb-3.4.2.tar.gz.sha256
+  '3.4.2': sha256:d27ff2a13356000296a98ab884caf3d175927cf21727963ff90fab3a747544cf
+  # https://archive.apache.org/dist/couchdb/source/3.4.3/apache-couchdb-3.4.3.tar.gz.sha256
+  '3.4.3': sha256:0357511b6fed70e3e64f4e75aa5d7cc2000cb0f264ef301702b1816427f72f20
+  # https://archive.apache.org/dist/couchdb/source/3.5.0/apache-couchdb-3.5.0.gz.sha256
+  '3.5.0': sha256:6a98b90a9a980bbef2c35b4996a8e71a2f1ae5227546c85f04c436101bdf78bf
+  # https://archive.apache.org/dist/couchdb/source/3.5.1/apache-couchdb-3.5.1.tar.gz.sha256
+  '3.5.1': sha256:c22cf31d6d91a3f5aa04f0cad493babdc723213494cb5e6170a507d359c50136
+  # https://archive.apache.org/dist/couchdb/source/3.5.2/apache-couchdb-3.5.2.tar.gz.sha256
+  '3.5.2': sha256:e561102aaadfdda1e499e6e9e12d2473433291b608bcd390bcbcf590bbb6cf68
+  # https://archive.apache.org/dist/couchdb/source/3.5.3/apache-couchdb-3.5.3.tar.gz.sha256
+  '3.5.3': sha256:ae0bb374cc89900d6cb1dfb8d8e80c799186dcf2d143ca886296c230af420896

@@ -1,30 +1,28 @@
 ---
-dependencies:
-  - role: andrewrothstein.unarchive-deps
-    version: v1.2.1
-  - role: andrewrothstein.gcc-toolbox
-    version: v1.1.3
 galaxy_info:
   author: Andrew Rothstein
   company: BlackRock
-  description: installs couchdb
+  description: builds and installs couchdb
   galaxy_tags:
     - database
     - couchdb
-  license:
-    - MIT
-  min_ansible_version: 1.2
+  license: MIT
+  min_ansible_version: '2.0'
+  namespace: andrewrothstein
   platforms:
+    - name: Alpine
+      versions:
+        - all
+    - name: ArchLinux
+      versions:
+        - all
     - name: Debian
       versions:
-        - bullseye
-        - buster
-    - name: EL
+        - trixie
+    - name: Kali
       versions:
-        - 8
-    - name: Fedora
-      version:
-        - 34
+        - all
     - name: Ubuntu
       versions:
-        - focal
+        - resolute
+  role_name: couchdb

@@ -1,6 +1,12 @@
 ---
-- name: resolve platform specific vars
-  include_vars: '{{ item }}'
+- name: Installing andrewrothstein.unarchivedeps
+  ansible.builtin.include_role:
+    name: andrewrothstein.unarchivedeps
+- name: Installing andrewrothstein.gcc_toolbox
+  ansible.builtin.include_role:
+    name: andrewrothstein.gcc_toolbox
+- name: Resolve platform specific vars
+  ansible.builtin.include_vars: '{{ item }}'
   with_first_found:
     - files:
         - '{{ ansible_distribution }}-{{ ansible_distribution_release }}.yml'
@@ -10,79 +16,99 @@
       paths:
         - '{{ role_path }}/vars'
 
-- name: install dep pkgs...
-  become: yes
+- name: Install os dep pkgs...
+  become: true
   become_user: root
-  package:
-    name: '{{ couchdb_dep_pkgs }}'
+  ansible.builtin.package:
+    name: '{{ couchdb_dep_pkgs | default([]) }}'
     state: present
+    update_cache: true
 
-- name: download...
-  become: yes
+- name: Look for existing installation in {{ couchdb_install_dir }}
+  become: true
   become_user: root
-  get_url:
-    url: '{{ couchdb_url }}'
-    dest: /tmp/{{ couchdb_tgz }}
-    mode: 0644
-    checksum: '{{ couchdb_checksum }}'
+  ansible.builtin.stat:
+    path: '{{ couchdb_install_dir }}'
+  changed_when: false
+  register: couchdb_binary
 
-- name: create parent src directory...
-  become: yes
-  become_user: root
-  with_items:
-    - '{{ couchdb_parent_srcs_dir }}'
-  file:
-    path: '{{  item  }}'
-    state: directory
-    mode: 0755
+- name: Building from source couchdb {{ couchdb_ver }}
+  when: not couchdb_binary.stat.exists
+  block:
+    - name: Downloading {{ couchdb_url }}
+      become: true
+      become_user: root
+      ansible.builtin.get_url:
+        url: '{{ couchdb_url }}'
+        dest: '{{ couchdb_tmp_tgz }}'
+        checksum: '{{ couchdb_checksum }}'
+        mode: '644'
+        timeout: 120
+      register: couchdb_download
+      until: couchdb_download is succeeded
+      retries: 5
+      delay: 15
 
-- name: unarchive...
-  become: yes
-  become_user: root
-  unarchive:
-    remote_src: yes
-    src: /tmp/{{ couchdb_tgz }}
-    dest: '{{ couchdb_parent_srcs_dir }}'
-    creates: '{{ couchdb_src_dir }}'
+    - name: Mkdir -p {{ couchdb_parent_srcs_dir }}
+      become: true
+      become_user: root
+      ansible.builtin.file:
+        path: '{{ couchdb_parent_srcs_dir }}'
+        state: directory
+        mode: '755'
 
-- name: configure build...
-  become: yes
-  become_user: root
-  command: ./configure
-  args:
-    chdir: '{{ couchdb_src_dir }}'
-    creates: '{{ couchdb_src_dir }}/rel/couchdb.config'
-    
-- name: build...
-  become: yes
-  become_user: root
-  command: make release
-  args:
-    chdir: '{{ couchdb_src_dir }}'
-    creates: '{{ couchdb_src_dir }}/rel/couchdb'
+    - name: Unarchiving {{ couchdb_tmp_tgz }}
+      become: true
+      become_user: root
+      ansible.builtin.unarchive:
+        remote_src: true
+        src: '{{ couchdb_tmp_tgz }}'
+        dest: '{{ couchdb_parent_srcs_dir }}'
+        creates: '{{ couchdb_src_dir }}'
 
-- name: install...
-  become: yes
-  become_user: root
-  command: cp -R rel/couchdb {{ couchdb_install_parent_dir }}/{{ couchdb_name }}
-  args:
-    chdir: '{{ couchdb_src_dir }}'
-    creates: '{{ couchdb_install_dir }}'
+    - name: Executing '{{ couchdb_configure_cmd }}'
+      become: true
+      become_user: root
+      ansible.builtin.command: '{{ couchdb_configure_cmd }}'
+      args:
+        chdir: '{{ couchdb_src_dir }}'
+        creates: '{{ couchdb_src_dir }}/rel/couchdb.config'
 
-- name: link...
-  become: yes
+    - name: Executing 'make release'
+      become: true
+      become_user: root
+      ansible.builtin.command: make release
+      args:
+        chdir: '{{ couchdb_src_dir }}'
+        creates: '{{ couchdb_src_dir }}/rel/couchdb/bin/couchdb'
+
+    - name: Installing to {{ couchdb_install_dir }}
+      become: true
+      become_user: root
+      ansible.builtin.command: cp -R rel/couchdb {{ couchdb_install_dir }}
+      args:
+        chdir: '{{ couchdb_src_dir }}'
+        creates: '{{ couchdb_install_dir }}'
+  always:
+    - name: Rm -f {{ couchdb_tmp_tgz }}
+      become: true
+      become_user: root
+      ansible.builtin.file:
+        path: '{{ couchdb_tmp_tgz }}'
+        state: absent
+
+- name: Linking {{ couchdb_link_dir }}
+  become: true
   become_user: root
-  file:
-    src: '{{ couchdb_install_parent_dir }}/{{ couchdb_name }}'
-    dest: '{{ couchdb_install_parent_dir }}/couchdb'
+  ansible.builtin.file:
+    src: '{{ couchdb_install_dir }}'
+    dest: '{{ couchdb_link_dir }}'
     state: link
 
-- name: cleanup...
-  become: yes
+- name: Rm -rf {{ couchdb_src_dir }}
+  become: true
   become_user: root
-  when: couchdb_cleanup
-  with_items:
-    - '{{ couchdb_src_dir }}'
-  file:
-    path: '{{ item }}'
+  when: couchdb_cleanup | bool
+  ansible.builtin.file:
+    path: '{{ couchdb_src_dir }}'
     state: absent
