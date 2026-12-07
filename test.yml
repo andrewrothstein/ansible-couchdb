@@ -1,5 +1,39 @@
 ---
-- hosts: all
+- name: Testing andrewrothstein.couchdb
+  hosts: all
+  vars:
+    couchdb_test_home: /usr/local/couchdb
   roles:
-    - role: '{{playbook_dir}}'
-      couchdb_cleanup: True
+    - role: '{{ playbook_dir }}'
+      couchdb_cleanup: true
+  tasks:
+    - name: Configuring a test admin account (CouchDB 3 refuses to start without one)
+      become: true
+      become_user: root
+      ansible.builtin.copy:
+        dest: '{{ couchdb_test_home }}/etc/local.d/test-admin.ini'
+        content: |
+          [admins]
+          admin = test
+        mode: '600'
+    - name: Starting couchdb in the background
+      become: true
+      become_user: root
+      ansible.builtin.shell: nohup {{ couchdb_test_home }}/bin/couchdb > /tmp/couchdb-test.log 2>&1 &
+      changed_when: false
+    - name: Querying http://127.0.0.1:5984/
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5984/
+        return_content: true
+      register: couchdb_test_output
+      until: couchdb_test_output.status == 200
+      retries: 30
+      delay: 2
+    - name: Output from couchdb
+      ansible.builtin.debug:
+        msg: '{{ couchdb_test_output.json }}'
+    - name: Verifying the running version is {{ couchdb_ver }}
+      ansible.builtin.assert:
+        that:
+          - couchdb_test_output.json.version == couchdb_ver
+          - "'quickjs' in couchdb_test_output.json.features"

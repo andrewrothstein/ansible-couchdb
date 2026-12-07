@@ -1,0 +1,5 @@
+---
+- name: andrewrothstein.unarchivedeps
+  version: 3.2.0
+- name: andrewrothstein.gcc_toolbox
+  version: 2.2.0

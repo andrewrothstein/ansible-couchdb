@@ -1,0 +1,8 @@
+---
+# Alpine's unversioned erlang package is too old on some releases, so pin the OTP 28 packages
+couchdb_dep_pkgs:
+  - erlang28
+  - erlang28-dev
+  - erlang28-reltool
+  - icu-dev
+  - openssl-dev
