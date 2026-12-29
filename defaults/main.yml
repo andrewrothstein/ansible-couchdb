@@ -1,6 +1,8 @@
 ---
 couchdb_ver: '3.5.4'
-couchdb_mirror: https://archive.apache.org/dist/couchdb/source
+# The CDN only carries current releases. For an older version, override this with
+# https://archive.apache.org/dist/couchdb/source or a mirror you trust.
+couchdb_mirror: https://dlcdn.apache.org/couchdb/source
 
 couchdb_install_parent_dir: /usr/local
 couchdb_parent_srcs_dir: /usr/local/src
