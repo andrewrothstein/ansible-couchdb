@@ -1,0 +1,25 @@
+{
+  "exclude_os": [
+    {
+      "OS": "debian",
+      "OS_VER": "bookworm"
+    },
+    {
+      "OS": "fedora"
+    },
+    {
+      "OS": "rockylinux"
+    },
+    {
+      "OS": "ubi"
+    },
+    {
+      "OS": "ubuntu",
+      "OS_VER": "jammy"
+    },
+    {
+      "OS": "ubuntu",
+      "OS_VER": "noble"
+    }
+  ]
+}
