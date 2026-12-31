@@ -15,6 +15,28 @@ with the bundled QuickJS engine, which exists from CouchDB 3.4 onwards; to
 build an older `couchdb_ver` you must supply your own options, SpiderMonkey
 and a matching Erlang.
 
+Installation
+------------
+
+From git, without contacting Ansible Galaxy. Add this to your `requirements.yml` and run `ansible-galaxy role install -r requirements.yml`:
+
+```yml
+- name: andrewrothstein.couchdb
+  src: https://github.com/andrewrothstein/ansible-couchdb.git
+  scm: git
+  version: <commit sha>
+```
+
+Use the commit of the [release](https://github.com/andrewrothstein/ansible-couchdb/tags) you want. A tag name also works, but a tag can be moved and a commit cannot.
+
+From Ansible Galaxy:
+
+```sh
+ansible-galaxy role install andrewrothstein.couchdb
+```
+
+Either way, the roles this one depends on are installed from git at the commits pinned in [meta/requirements.yml](meta/requirements.yml).
+
 Requirements
 ------------
 
